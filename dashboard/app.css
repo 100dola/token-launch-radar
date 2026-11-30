@@ -212,9 +212,16 @@ td.name-cell { min-width: 240px; }
   background: var(--bg-elevated); border-left: 1px solid var(--border);
   z-index: 50; overflow-y: auto;
   transform: translateX(100%); transition: transform var(--transition-base) cubic-bezier(0.16, 1, 0.3, 1);
+  display: none;
 }
-.detail.open { transform: translateX(0); }
-.detail::backdrop { background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); }
+.detail.open { display: block; transform: translateX(0); }
+.detail-overlay {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.6); backdrop-filter: blur(4px);
+  z-index: 49; opacity: 0; pointer-events: none;
+  transition: opacity var(--transition-base);
+}
+.detail-overlay.open { opacity: 1; pointer-events: auto; }
 .detail-header {
   position: sticky; top: 0; z-index: 10;
   display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4);

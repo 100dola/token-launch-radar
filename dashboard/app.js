@@ -381,7 +381,9 @@
 
   // Detail drawer
   const detailEl = el('div', { class: 'detail', id: 'detail', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'detail-title' });
+  const overlayEl = el('div', { class: 'detail-overlay' });
   detailEl.addEventListener('click', (e) => { if (e.target === detailEl) closeDetail(); });
+  overlayEl.addEventListener('click', closeDetail);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && detailEl.classList.contains('open')) closeDetail(); });
 
   function openDetail(slug) {
@@ -394,14 +396,20 @@
     detailEl.appendChild(renderDetailModel(row));
     detailEl.appendChild(renderDetailFarmPlan(row));
     detailEl.appendChild(renderDetailPeers(row));
-    detailEl.classList.add('open');
     if (!detailEl.isConnected) document.body.appendChild(detailEl);
+    if (!overlayEl.isConnected) document.body.appendChild(overlayEl);
+    // Force reflow then add open class for transition
+    detailEl.offsetHeight; // eslint-disable-line no-unused-expressions
+    overlayEl.offsetHeight;
+    detailEl.classList.add('open');
+    overlayEl.classList.add('open');
   }
 
   function closeDetail() {
     state.selected = null;
     writeHash();
     detailEl.classList.remove('open');
+    overlayEl.classList.remove('open');
   }
 
   function renderDetailHeader(row) {
