@@ -415,43 +415,55 @@
   function renderDetailHeader(row) {
     return el('div', { class: 'detail-header' },
       el('div', { class: 'detail-header-left' },
-        el('span', { class: 'detail-badge', text: 'Rank ' + row.rank + ' of ' + DATA.board_size }),
-        el('h2', { id: 'detail-title', text: row.name }),
-        el('p', { class: 'detail-sub', text: (row.category || 'Other') + ' • ' + row.chains.join(', ') })
+        el('span', { class: 'detail-badge', text: 'Rank ' + (row.rank ?? '?') + ' of ' + (DATA.board_size ?? '?') }),
+        el('h2', { id: 'detail-title', text: row.name ?? 'Unknown' }),
+        el('p', { class: 'detail-sub', text: (row.category || 'Other') + ' • ' + (row.chains?.join(', ') ?? 'no chains') })
       ),
       el('button', { class: 'detail-close', type: 'button', 'aria-label': 'Close details', text: '✕', onclick: closeDetail })
     );
   }
 
   function renderDetailModel(row) {
-    // Compute base implied FDV: implied / (momentum * maturity * breadth)
-    const baseImpliedFdv = row.implied_value_usd / (row.momentum_multiplier * row.maturity_multiplier * row.breadth_multiplier);
+    const mom = row.momentum_multiplier ?? 1;
+    const mat = row.maturity_multiplier ?? 1;
+    const brd = row.breadth_multiplier ?? 1;
+    const baseImpliedFdv = row.implied_value_usd ? Math.round(row.implied_value_usd / (mom * mat * brd)) : null;
+    const rows = [
+      { label: 'TVL', value: row.tvl_usd != null ? fmtUsd(row.tvl_usd) : '—' },
+      { label: 'Category Median Multiple', value: row.category_median_multiple != null ? row.category_median_multiple.toFixed(4) + 'x' : '—' },
+      { label: 'Peer Count', value: row.peer_count != null ? String(row.peer_count) : '—' },
+      { label: 'Base Implied FDV', value: baseImpliedFdv != null ? fmtUsd(baseImpliedFdv) : '—' },
+      { label: '7d TVL Change', value: row.change_7d != null ? fmtPct(row.change_7d) : '—', cls: row.change_7d != null && row.change_7d >= 0 ? 'positive' : row.change_7d != null ? 'negative' : '' },
+      { label: 'Momentum Multiplier', value: mom != null ? mom.toFixed(4) + 'x' : '—' },
+      { label: 'Age (days since listed)', value: row.age_days != null ? row.age_days + 'd' : 'Unknown' },
+      { label: 'Maturity Multiplier', value: mat != null ? mat.toFixed(4) + 'x' : '—' },
+      { label: 'Chain Count', value: row.chain_count != null ? String(row.chain_count) : '—' },
+      { label: 'Breadth Multiplier', value: brd != null ? brd.toFixed(4) + 'x' : '—' },
+      { label: 'Implied Value', value: row.implied_value_usd != null ? fmtUsd(row.implied_value_usd) : '—', cls: 'accent' },
+    ];
     return el('section', { class: 'detail-section' },
       el('h3', { text: 'Implied Value Breakdown' }),
       el('div', { class: 'equation' },
-        el('div', { class: 'equation-row' }, el('span', { class: 'equation-label', text: 'TVL' }), el('span', { class: 'equation-value', text: fmtUsd(row.tvl_usd) })),
-        el('div', { class: 'equation-row' }, el('span', { class: 'equation-label', text: 'Category Median Multiple' }), el('span', { class: 'equation-value', text: row.category_median_multiple.toFixed(4) + 'x' })),
-        el('div', { class: 'equation-row' }, el('span', { class: 'equation-label', text: 'Peer Count' }), el('span', { class: 'equation-value', text: String(row.peer_count) })),
-        el('div', { class: 'equation-row' }, el('span', { class: 'equation-label', text: 'Base Implied FDV' }), el('span', { class: 'equation-value', text: fmtUsd(Math.round(baseImpliedFdv)) })),
-        el('div', { class: 'equation-row' }, el('span', { class: 'equation-label', text: '7d TVL Change' }), el('span', { class: 'equation-value ' + (row.change_7d >= 0 ? 'positive' : 'negative'), text: fmtPct(row.change_7d) })),
-        el('div', { class: 'equation-row' }, el('span', { class: 'equation-label', text: 'Momentum Multiplier' }), el('span', { class: 'equation-value', text: row.momentum_multiplier.toFixed(4) + 'x' })),
-        el('div', { class: 'equation-row' }, el('span', { class: 'equation-label', text: 'Age (days since listed)' }), el('span', { class: 'equation-value', text: row.age_days === null ? 'Unknown' : String(row.age_days) + 'd' })),
-        el('div', { class: 'equation-row' }, el('span', { class: 'equation-label', text: 'Maturity Multiplier' }), el('span', { class: 'equation-value', text: row.maturity_multiplier.toFixed(4) + 'x' })),
-        el('div', { class: 'equation-row' }, el('span', { class: 'equation-label', text: 'Chain Count' }), el('span', { class: 'equation-value', text: String(row.chain_count) })),
-        el('div', { class: 'equation-row' }, el('span', { class: 'equation-label', text: 'Breadth Multiplier' }), el('span', { class: 'equation-value', text: row.breadth_multiplier.toFixed(4) + 'x' })),
-        el('div', { class: 'equation-row' }, el('span', { class: 'equation-label', text: 'Implied Value' }), el('span', { class: 'equation-value accent', text: fmtUsd(row.implied_value_usd) }))
+        rows.map(r => el('div', { class: 'equation-row' },
+          el('span', { class: 'equation-label', text: r.label }),
+          el('span', { class: 'equation-value' + (r.cls ? ' ' + r.cls : ''), text: r.value })
+        ))
       ),
-      el('p', { class: 'name-meta', style: 'margin-top: 12px;', text: 'Thesis: ' + row.thesis })
+      row.thesis ? el('p', { class: 'name-meta', style: 'margin-top: 12px;', text: 'Thesis: ' + row.thesis }) : null
     );
   }
 
   function renderDetailFarmPlan(row) {
+    const steps = Array.isArray(row.farm_steps) ? row.farm_steps : [];
+    if (steps.length === 0) return el('section', { class: 'detail-section' },
+      el('h3', { text: 'Farm Plan' }),
+      el('p', { class: 'name-meta', text: 'No farm plan available for this protocol.' })
+    );
     return el('section', { class: 'detail-section' },
       el('h3', { text: 'Farm Plan' }),
       el('p', { class: 'name-meta', text: 'Concrete steps with estimated costs and time. Adjust capital to your risk tolerance.' }),
       el('ol', { class: 'steps' },
-        row.farm_steps.map((s, i) => {
-          // Parse the step text into action, cost, time
+        steps.map((s, i) => {
           const costIdx = s.indexOf(' Cost: ');
           const timeIdx = s.indexOf(' Time: ');
           const action = costIdx >= 0 ? s.slice(0, costIdx) : s;
@@ -475,19 +487,18 @@
     if (!cat) return null;
     const peers = DATA.rows
       .filter(r => r.category === cat && r.slug !== row.slug)
-      .sort((a, b) => b.implied_value_usd - a.implied_value_usd)
+      .sort((a, b) => (b.implied_value_usd ?? 0) - (a.implied_value_usd ?? 0))
       .slice(0, 8);
     if (peers.length === 0) return null;
-
     return el('section', { class: 'detail-section' },
       el('h3', { text: 'Category Peers (' + cat + ')' }),
       el('div', { class: 'peers' },
         el('div', { class: 'peer-row head' }, el('span', { text: 'Protocol' }), el('span', { class: 'peer-tvl', text: 'TVL' }), el('span', { class: 'peer-implied', text: 'Implied Value' }), el('span', { class: 'peer-rank', text: 'Rank' })),
-        peers.map((p, i) => el('div', { class: 'peer-row' },
+        peers.map(p => el('div', { class: 'peer-row' },
           el('span', { class: 'peer-name', text: p.name + (p.slug === row.slug ? ' (this)' : '') }),
           el('span', { class: 'peer-tvl', text: fmtUsd(p.tvl_usd) }),
-          el('span', { class: 'peer-implied' + (p.implied_value_usd > row.implied_value_usd ? ' accent' : ''), text: fmtUsd(p.implied_value_usd) }),
-          el('span', { class: 'peer-rank', text: '#' + p.rank })
+          el('span', { class: 'peer-implied' + ((p.implied_value_usd ?? 0) > (row.implied_value_usd ?? 0) ? ' accent' : ''), text: fmtUsd(p.implied_value_usd) }),
+          el('span', { class: 'peer-rank', text: '#' + (p.rank ?? '?') })
         ))
       )
     );

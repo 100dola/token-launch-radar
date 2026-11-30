@@ -144,6 +144,7 @@ export interface RadarRow {
   maturity_multiplier: number;
   breadth_multiplier: number;
   chain_count: number;
+  farm_steps: string[];
 }
 
 /** A live-token protocol: it already trades, so the board shows the market's own value, not a model's. */
@@ -596,6 +597,7 @@ export function radarRow(row: BoardRow): RadarRow {
     maturity_multiplier: row.model.maturity_multiplier,
     breadth_multiplier: row.model.breadth_multiplier,
     chain_count: row.model.chain_count,
+    farm_steps: row.farm_steps,
   };
 }
 
