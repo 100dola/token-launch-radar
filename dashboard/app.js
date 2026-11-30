@@ -395,7 +395,7 @@
     detailEl.appendChild(renderDetailFarmPlan(row));
     detailEl.appendChild(renderDetailPeers(row));
     detailEl.classList.add('open');
-    if (!detailEl.isConnected) app.appendChild(detailEl);
+    if (!detailEl.isConnected) document.body.appendChild(detailEl);
   }
 
   function closeDetail() {
