@@ -220,6 +220,8 @@
     const preTab = el('button', { type: 'button', class: 'tab-btn', 'aria-selected': state.view === 'pre-token', text: 'Pre-Token', onclick: () => { state.view = 'pre-token'; state.selected = null; writeHash(); render(); } });
     const liveTab = el('button', { type: 'button', class: 'tab-btn', 'aria-selected': state.view === 'live', text: 'Live Token', onclick: () => { state.view = 'live'; state.selected = null; writeHash(); render(); } });
 
+    const clearFilters = el('button', { type: 'button', class: 'tab-btn', style: 'background: var(--border); color: var(--fg);', text: 'Clear Filters', onclick: () => { state.q = ''; state.category = 'all'; state.chain = 'all'; state.minTvl = 0; state.watchlistOnly = false; writeHash(); render(); } });
+
     const rows = filteredRows();
     const sorted = sortedRows(rows);
     const count = state.view === 'pre-token' ? sorted.length : DATA.live.length;
@@ -231,6 +233,7 @@
       el('div', { class: 'control-group' }, el('label', { class: 'control-label', for: 'minTvl', text: 'Min TVL' }), minTvlInput),
       el('div', { class: 'control-group' }, el('label', { class: 'control-label', for: 'watchlistOnly', text: 'Watchlist Only' }), watchlistToggle),
       el('div', { class: 'control-group' }, el('span', { class: 'control-label', text: 'View' }), el('div', { class: 'tabs' }, preTab, liveTab)),
+      el('div', { class: 'control-group' }, clearFilters),
       el('span', { class: 'badge' }, state.view === 'pre-token' ? el('span', null, 'Showing ', el('strong', { text: String(count) }), ' of ', String(rows.length), ' rows') : el('span', null, el('strong', { text: String(DATA.live.length) }), ' live-token protocols') )
     );
   }
