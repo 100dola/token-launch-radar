@@ -424,20 +424,21 @@
   }
 
   function renderDetailModel(row) {
-    const m = row.model;
+    // Compute base implied FDV: implied / (momentum * maturity * breadth)
+    const baseImpliedFdv = row.implied_value_usd / (row.momentum_multiplier * row.maturity_multiplier * row.breadth_multiplier);
     return el('section', { class: 'detail-section' },
       el('h3', { text: 'Implied Value Breakdown' }),
       el('div', { class: 'equation' },
         el('div', { class: 'equation-row' }, el('span', { class: 'equation-label', text: 'TVL' }), el('span', { class: 'equation-value', text: fmtUsd(row.tvl_usd) })),
-        el('div', { class: 'equation-row' }, el('span', { class: 'equation-label', text: 'Category Median Multiple' }), el('span', { class: 'equation-value', text: m.category_median_multiple.toFixed(4) + 'x' })),
-        el('div', { class: 'equation-row' }, el('span', { class: 'equation-label', text: 'Peer Count' }), el('span', { class: 'equation-value', text: String(m.peer_count) })),
-        el('div', { class: 'equation-row' }, el('span', { class: 'equation-label', text: 'Base Implied FDV' }), el('span', { class: 'equation-value', text: fmtUsd(m.base_implied_fdv) })),
+        el('div', { class: 'equation-row' }, el('span', { class: 'equation-label', text: 'Category Median Multiple' }), el('span', { class: 'equation-value', text: row.category_median_multiple.toFixed(4) + 'x' })),
+        el('div', { class: 'equation-row' }, el('span', { class: 'equation-label', text: 'Peer Count' }), el('span', { class: 'equation-value', text: String(row.peer_count) })),
+        el('div', { class: 'equation-row' }, el('span', { class: 'equation-label', text: 'Base Implied FDV' }), el('span', { class: 'equation-value', text: fmtUsd(Math.round(baseImpliedFdv)) })),
         el('div', { class: 'equation-row' }, el('span', { class: 'equation-label', text: '7d TVL Change' }), el('span', { class: 'equation-value ' + (row.change_7d >= 0 ? 'positive' : 'negative'), text: fmtPct(row.change_7d) })),
-        el('div', { class: 'equation-row' }, el('span', { class: 'equation-label', text: 'Momentum Multiplier' }), el('span', { class: 'equation-value', text: m.momentum_multiplier.toFixed(4) + 'x' })),
+        el('div', { class: 'equation-row' }, el('span', { class: 'equation-label', text: 'Momentum Multiplier' }), el('span', { class: 'equation-value', text: row.momentum_multiplier.toFixed(4) + 'x' })),
         el('div', { class: 'equation-row' }, el('span', { class: 'equation-label', text: 'Age (days since listed)' }), el('span', { class: 'equation-value', text: row.age_days === null ? 'Unknown' : String(row.age_days) + 'd' })),
-        el('div', { class: 'equation-row' }, el('span', { class: 'equation-label', text: 'Maturity Multiplier' }), el('span', { class: 'equation-value', text: m.maturity_multiplier.toFixed(4) + 'x' })),
-        el('div', { class: 'equation-row' }, el('span', { class: 'equation-label', text: 'Chain Count' }), el('span', { class: 'equation-value', text: String(m.chain_count) })),
-        el('div', { class: 'equation-row' }, el('span', { class: 'equation-label', text: 'Breadth Multiplier' }), el('span', { class: 'equation-value', text: m.breadth_multiplier.toFixed(4) + 'x' })),
+        el('div', { class: 'equation-row' }, el('span', { class: 'equation-label', text: 'Maturity Multiplier' }), el('span', { class: 'equation-value', text: row.maturity_multiplier.toFixed(4) + 'x' })),
+        el('div', { class: 'equation-row' }, el('span', { class: 'equation-label', text: 'Chain Count' }), el('span', { class: 'equation-value', text: String(row.chain_count) })),
+        el('div', { class: 'equation-row' }, el('span', { class: 'equation-label', text: 'Breadth Multiplier' }), el('span', { class: 'equation-value', text: row.breadth_multiplier.toFixed(4) + 'x' })),
         el('div', { class: 'equation-row' }, el('span', { class: 'equation-label', text: 'Implied Value' }), el('span', { class: 'equation-value accent', text: fmtUsd(row.implied_value_usd) }))
       ),
       el('p', { class: 'name-meta', style: 'margin-top: 12px;', text: 'Thesis: ' + row.thesis })
