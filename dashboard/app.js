@@ -243,8 +243,8 @@
     const active = state.sort === key;
     return el('th', { scope: 'col' },
       el('button', { type: 'button', onclick: () => { if (state.sort === key) state.dir = -state.dir; else { state.sort = key; state.dir = -1; } render(); } },
-        label,
-        active ? el('span', { class: 'sort-icon active', 'aria-hidden': 'true', text: state.dir < 0 ? ' ▼' : ' ▲' }) : el('span', { class: 'sort-icon', 'aria-hidden': 'true', text: ' ↕' })
+          label,
+          active ? el('span', { class: 'sort-icon active', 'aria-hidden': 'true', text: state.dir < 0 ? ' ▼' : ' ▲' }) : el('span', { class: 'sort-icon', 'aria-hidden': 'true', text: ' ↕' })
       )
     );
   }
